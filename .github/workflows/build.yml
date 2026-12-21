@@ -2,7 +2,9 @@ name: FGCAM Unzip & Build
 
 on:
   push:
-    branches: [main, master]
+    branches:
+      - main
+      - master
   workflow_dispatch:
 
 permissions:
@@ -13,104 +15,205 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
+      # 1. Checkout repository
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
+      # 2. Cari dan ekstrak ZIP
       - name: Extract dan validasi proyek
         shell: bash
         run: |
           set -euo pipefail
 
-          mkdir -p incoming
+          echo "Mencari ZIP proyek..."
 
           ZIP_FILE=""
+
+          # Prioritas pertama: folder incoming/
           if [ -d incoming ]; then
-            ZIP_FILE=$(find incoming -maxdepth 1 -type f -name '*.zip' -printf '%T@ %p\n' | sort -nr | head -n 1 | cut -d' ' -f2- || true)
+            ZIP_FILE=$(find incoming \
+              -maxdepth 1 \
+              -type f \
+              -iname '*.zip' \
+              -printf '%T@ %p\n' |
+              sort -nr |
+              head -n 1 |
+              cut -d' ' -f2- || true)
           fi
 
+          # Prioritas kedua: root repository
+          if [ -z "$ZIP_FILE" ]; then
+            ZIP_FILE=$(find . \
+              -maxdepth 1 \
+              -type f \
+              -iname '*.zip' \
+              -printf '%T@ %p\n' |
+              sort -nr |
+              head -n 1 |
+              cut -d' ' -f2- || true)
+          fi
+
+          # Ekstrak jika ZIP ditemukan
           if [ -n "$ZIP_FILE" ]; then
-            echo "Mengekstrak: $ZIP_FILE"
+            echo "ZIP ditemukan: $ZIP_FILE"
 
             rm -rf /tmp/fgcam_unzip
             mkdir -p /tmp/fgcam_unzip
+
             unzip -q "$ZIP_FILE" -d /tmp/fgcam_unzip
 
-            SETTINGS=$(find /tmp/fgcam_unzip -type f \( \
-              -name settings.gradle.kts -o \
-              -name settings.gradle \
-            \) -print -quit)
+            # Cari file Gradle root
+            SETTINGS=$(find /tmp/fgcam_unzip \
+              -type f \
+              \( -name settings.gradle.kts \
+              -o -name settings.gradle \) \
+              -print -quit)
 
             if [ -z "$SETTINGS" ]; then
-              echo "::error::File settings.gradle(.kts) tidak ditemukan dalam ZIP."
+              echo "::error::settings.gradle tidak ditemukan dalam ZIP."
               exit 1
             fi
 
             PROJECT_ROOT=$(dirname "$SETTINGS")
-            echo "Root proyek ditemukan: $PROJECT_ROOT"
 
+            echo "Root proyek: $PROJECT_ROOT"
+
+            # Bersihkan file proyek lama.
+            # Pertahankan Git, workflow, folder incoming, dan ZIP.
             find . -mindepth 1 -maxdepth 1 \
-              ! -name .git \
-              ! -name .github \
-              ! -name incoming \
+              ! -name '.git' \
+              ! -name '.github' \
+              ! -name 'incoming' \
+              ! -iname '*.zip' \
               -exec rm -rf {} +
 
+            # Salin proyek baru ke root repository
             cp -a "$PROJECT_ROOT"/. .
 
+            echo "Proyek berhasil diekstrak."
+
+            # Simpan hasil ekstraksi ke repository
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
             git add -A
 
             if ! git diff --cached --quiet; then
-              git commit -m "Update FGCAM project from ZIP [skip ci]"
+              git commit -m "Update Photography project [skip ci]"
               git push
+            else
+              echo "Tidak ada perubahan proyek."
             fi
+
           else
-            echo "Tidak ada ZIP baru. Memeriksa proyek yang sudah ada."
+            echo "Tidak ada ZIP baru."
+            echo "Memeriksa proyek yang sudah tersedia di repository."
           fi
 
-          if [ ! -f settings.gradle.kts ] && [ ! -f settings.gradle ]; then
-            echo "::error::Root proyek tidak memiliki settings.gradle atau settings.gradle.kts."
-            echo "Pastikan ZIP berada di incoming/ atau proyek sudah diekstrak ke root repository."
+          # Validasi root proyek
+          if [ ! -f settings.gradle.kts ] && \
+             [ ! -f settings.gradle ]; then
+            echo "::error::Root proyek tidak memiliki settings.gradle."
             exit 1
           fi
 
-          if [ ! -f app/build.gradle.kts ] && [ ! -f app/build.gradle ]; then
-            echo "::error::File konfigurasi Gradle modul app tidak ditemukan."
+          # Validasi modul app
+          if [ ! -f app/build.gradle.kts ] && \
+             [ ! -f app/build.gradle ]; then
+            echo "::error::Konfigurasi Gradle modul app tidak ditemukan."
             exit 1
           fi
 
-          echo "Struktur proyek Gradle valid."
+          echo "Struktur proyek valid."
 
+      # 3. Siapkan Java
       - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
 
+      # 4. Terima lisensi Android SDK
       - name: Terima lisensi Android SDK
         run: |
-          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" \
+            --licenses > /dev/null || true
 
-      - name: Install Android SDK components
+      # 5. Deteksi compileSdk proyek
+      - name: Install Android SDK
+        shell: bash
         run: |
+          set -euo pipefail
+
+          GRADLE_FILE=""
+
+          if [ -f app/build.gradle.kts ]; then
+            GRADLE_FILE="app/build.gradle.kts"
+          else
+            GRADLE_FILE="app/build.gradle"
+          fi
+
+          COMPILE_SDK=$(grep -Eo \
+            'compileSdk(Version)?[[:space:]]*=?[[:space:]]*[0-9]+' \
+            "$GRADLE_FILE" |
+            grep -Eo '[0-9]+' |
+            head -n 1 || true)
+
+          if [ -z "$COMPILE_SDK" ]; then
+            COMPILE_SDK=35
+            echo "compileSdk tidak terbaca, menggunakan fallback 35."
+          fi
+
+          echo "Menggunakan Android API $COMPILE_SDK"
+
+          echo "COMPILE_SDK=$COMPILE_SDK" >> "$GITHUB_ENV"
+
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" \
             "platform-tools" \
-            "platforms;android-35" \
-            "build-tools;35.0.0" \
+            "platforms;android-$COMPILE_SDK" \
             "cmake;3.22.1" \
             "ndk;21.4.7075529"
 
+      # 6. Siapkan Gradle
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.2'
 
+      # 7. Build APK
       - name: Build debug APK
-        run: gradle --no-daemon :app:assembleDebug
+        shell: bash
+        run: |
+          set -euo pipefail
 
+          if [ -f gradlew ]; then
+            chmod +x gradlew
+            ./gradlew --no-daemon :app:assembleDebug
+          else
+            gradle --no-daemon :app:assembleDebug
+          fi
+
+      # 8. Periksa hasil APK
+      - name: Periksa APK
+        run: |
+          APK=$(find app/build/outputs/apk/debug \
+            -maxdepth 1 -name '*.apk' -print -quit)
+
+          if [ -z "$APK" ]; then
+            echo "::error::APK tidak ditemukan."
+            exit 1
+          fi
+
+          echo "APK berhasil dibuat: $APK"
+          ls -lh "$APK"
+
+      # 9. Upload APK
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
         with:
           name: Photography-debug-apk
           path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
+          retention-days: 14
