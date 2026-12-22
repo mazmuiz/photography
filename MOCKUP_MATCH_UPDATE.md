@@ -4,7 +4,7 @@ This update brings the FGCAM camera screen closer to the previously generated ne
 
 ## Updated
 - Reworked the main mode selector into KAMERA / VIDEO / FOTO / LUT tabs.
-- Replaced the previous cyan/blue active mode treatment with neutral translucent white glass styling.
+- Replaced the previous cyan/neutral gray active mode treatment with neutral translucent white glass styling.
 - Added a floating LUT status pill showing the selected LUT and intensity percentage; tapping it opens settings.
 - Preserved the existing camera preview, focus, grid, shutter, gallery, camera-switch, zoom and settings interactions.
 

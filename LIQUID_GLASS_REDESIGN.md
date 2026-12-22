@@ -2,7 +2,7 @@
 
 Applied visual refresh to the existing project (not a new project):
 - App canvas is now pure black (#000000).
-- Shared glass palette uses translucent white/ice-blue surfaces, fine bright rims, and subtle dark gradients.
+- Shared glass palette uses translucent white/silver surfaces, fine bright rims, and subtle dark gradients.
 - Shared liquidGlass modifier now has lighter transparent fills and a more visible upper specular rim.
 - Feature tiles now use the shared liquid-glass surface rather than opaque charcoal cards.
 - Gallery media tiles use rounded dark/glass framing.

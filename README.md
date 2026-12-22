@@ -38,26 +38,4 @@ The source archive did not include a Gradle Wrapper. This editing environment do
 
 ## Revision C — uji stabilisasi video
 Lihat [`REVISION_C_TEST_GUIDE.md`](REVISION_C_TEST_GUIDE.md) untuk perubahan, batasan, dan langkah pengujian perangkat. EIS/OIS kini diminta pada use case VideoCapture juga. Dukungan aktual bergantung pada perangkat dan Camera HAL. Full Smooth masih berlaku untuk foto tersimpan saja; pemrosesan smoothing video belum tersedia. APK belum diuji/kompilasi di lingkungan pembuat ZIP ini.
-
-
-## Pembaruan stabilitas LUT preview
-
-Pemrosesan LUT pada preview sekarang berjalan asynchronous pada worker `Dispatchers.Default`.
-Analyzer tidak lagi menunggu pemrosesan LUT menggunakan `runBlocking`; saat satu frame sedang
-diproses, frame analisis berikutnya dilewati (tidak ditumpuk dalam antrean). Sampling tetap
-dibatasi sekitar satu dari tiga frame. Perubahan ini ditujukan untuk mengurangi stutter saat LUT
-aktif, terutama pada perangkat dengan CPU terbatas. Ini bukan jaminan FPS tertentu dan tetap
-perlu diuji pada perangkat fisik.
-
-## Status cakupan fitur lanjutan
-
-Arsip ini mempertahankan implementasi asli yang sudah ada (CameraX/Camera2, LUT, zebra,
-focus peaking, horizon, kontrol manual, preset, pemrosesan OpenCV, serta integrasi dependency
-TensorFlow Lite). Tidak semua butir dalam spesifikasi MASTER PROMPT dapat diverifikasi atau
-dianggap selesai hanya dari keberadaan dependency. Contohnya, AI enhancement memerlukan model
-TFLite yang valid; dukungan RAW/DNG, multi-frame night, histogram live, dan variasi lensa harus
-diverifikasi/diimplementasikan per kemampuan perangkat. Jangan menganggap fitur tersebut aktif
-jika UI atau model/hardware tidak menyediakannya.
-
-Workflow GitHub Actions kini mencoba membangun APK debug dan release (release belum
-ditandatangani). Keberhasilan build hanya dapat dipastikan dari hasil workflow aktual.
+\n\n## Model assets and glass navigation update\n\nSee `MODEL_ASSETS_AND_UI_UPDATE.md` for the two bundled TFLite model assets and UI refinements. The models are packaged but not yet connected to inference until their tensor contracts are verified. The repository currently has no Gradle Wrapper; use the included GitHub Actions workflow or install Gradle 8.2 locally.\n

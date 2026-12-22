@@ -2,7 +2,7 @@
 
 ## Included
 - Existing FGCAM Android project and camera/LUT functionality retained from the supplied project archive.
-- Glassmorphism tools-panel revision retained from `FGCAM_GLASSMORPHISM_TOOLS_PANEL`: dark translucent glass styling, soft blue edge accents, and glass-style sub-panels.
+- Glassmorphism tools-panel revision retained from `FGCAM_GLASSMORPHISM_TOOLS_PANEL`: dark translucent glass styling, soft neutral gray edge accents, and glass-style sub-panels.
 - New black/silver camera launcher artwork installed as the app icon.
 - Android legacy launcher icon assets generated for mdpi, hdpi, xhdpi, xxhdpi, and xxxhdpi.
 - Android 8.0+ adaptive icon resources for standard and round launcher icons.

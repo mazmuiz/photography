@@ -34,10 +34,35 @@ fun Modifier.liquidGlass(
     activeGlow: Boolean = false
 ): Modifier {
     val shape = RoundedCornerShape(cornerRadius)
+    val tint = if (activeGlow) Color(0xFFEAEAEA) else Color(0xFFE0E0E0)
+    val fill = Brush.linearGradient(
+        colors = if (activeGlow) {
+            listOf(Color(0x66FFFFFF), Color(0x30202020), Color(0x88050505))
+        } else {
+            listOf(Color(0x35FFFFFF), Color(0x1DFFFFFF), Color(0x77070B12))
+        }
+    )
+    val rim = Brush.verticalGradient(
+        colors = listOf(
+            if (activeGlow) Color(0xFFE4F2FF) else Color(0x99FFFFFF),
+            if (activeGlow) Color(0x66FFFFFF) else Color(0x33FFFFFF),
+            Color(0x22FFFFFF)
+        )
+    )
     return this
+        .shadow(if (activeGlow) 16.dp else 10.dp, shape, clip = false)
         .clip(shape)
-        .background(if (activeGlow) Color(0xF23A2C0C) else Color(0xE619191C))
-        .border(1.dp, if (activeGlow) Color(0xFFFFB020) else Color(0x1FFFFFFF), shape)
+        .background(Color(0x18000000))
+        .background(fill)
+        .border(if (activeGlow) 1.4.dp else 1.dp, rim, shape)
+        .background(
+            Brush.verticalGradient(
+                0f to Color(0x25FFFFFF),
+                0.10f to Color(0x12FFFFFF),
+                0.45f to Color.Transparent,
+                1f to Color(0x33000000)
+            )
+        )
 }
 
 @Composable

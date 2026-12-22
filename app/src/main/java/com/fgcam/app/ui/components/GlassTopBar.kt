@@ -63,20 +63,20 @@ fun GlassTopBar(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .liquidGlass(cornerRadius = 22.dp)
+            .liquidGlass(cornerRadius = 16.dp)
             .padding(horizontal = 10.dp, vertical = 8.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
         Box(
             modifier = Modifier
-                .size(40.dp)
-                .glassPressable(cornerRadius = 14.dp, onClick = onOpenSettings),
+                .size(36.dp)
+                .glassPressable(cornerRadius = 18.dp, onClick = onOpenSettings),
             contentAlignment = Alignment.Center
         ) {
             Icon(
                 painter = painterResource(id = R.drawable.ic_settings),
-                contentDescription = "Alat",
+                contentDescription = "Pengaturan",
                 tint = FgCamTextPrimary,
                 modifier = Modifier.size(20.dp)
             )

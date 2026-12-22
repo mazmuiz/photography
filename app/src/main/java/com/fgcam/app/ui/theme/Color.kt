@@ -2,14 +2,14 @@ package com.fgcam.app.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-// FGCAM Liquid Glass — neutral monochrome glass palette.
-val FgCamBackground = Color(0xFF000000)
-val FgCamGlassSurface = Color(0x18FFFFFF)
-val FgCamCharcoal = Color(0xFF080A0D)
-val FgCamGlassBorder = Color(0x55FFFFFF)
+// FGCAM Ultimate Liquid Glass — pure black, charcoal and silver monochrome palette.
+val FgCamBackground = Color(0xFF050505)
+val FgCamGlassSurface = Color(0x1FFFFFFF)
+val FgCamCharcoal = Color(0xFF101010)
+val FgCamGlassBorder = Color(0x66FFFFFF)
 val FgCamTextPrimary = Color(0xFFF7FAFF)
-val FgCamTextSecondary = Color(0xFFAAB4C2)
-val FgCamAccent = Color(0xFFFFB020)
-val FgCamSuccess = Color(0xFF8BE4C1)
-val FgCamWarning = Color(0xFFFFD18A)
-val FgCamDanger = Color(0xFFFF8585)
+val FgCamTextSecondary = Color(0xFFB8B8B8)
+val FgCamAccent = Color(0xFFE0E0E0)
+val FgCamSuccess = Color(0xFFBDBDBD)
+val FgCamWarning = Color(0xFFD0D0D0)
+val FgCamDanger = Color(0xFF888888)

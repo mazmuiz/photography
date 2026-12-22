@@ -24,7 +24,7 @@ fun GlassButton(
     cornerRadius: Dp = 50.dp
 ) {
     val textColor by animateColorAsState(
-        targetValue = if (active) FgCamTextPrimary else FgCamTextPrimary.copy(alpha = 0.78f),
+        targetValue = if (active) FgCamAccent else FgCamTextPrimary.copy(alpha = 0.84f),
         animationSpec = tween(durationMillis = 250),
         label = "glassButtonColor"
     )

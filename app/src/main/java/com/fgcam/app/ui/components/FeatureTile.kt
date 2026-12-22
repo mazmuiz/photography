@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
@@ -25,7 +24,14 @@ import com.fgcam.app.ui.theme.FgCamTextPrimary
 import com.fgcam.app.ui.theme.FgCamTextSecondary
 import com.fgcam.app.ui.theme.FgCamTypography
 
-/** Tombol kotak sudut tumpul: nama fitur dan statusnya. Aktif berwarna amber. */
+private val TileShape = RoundedCornerShape(22.dp)
+private val TileFill = Color(0x18000000)
+private val TileBorder = Color(0x33FFFFFF)
+
+/**
+ * Kartu fitur: judul, penjelasan fungsi, dan status (AKTIF/NONAKTIF).
+ * Aktif berwarna kuning hangat dengan garis tepi kuning.
+ */
 @Composable
 fun FeatureTile(
     title: String,
@@ -35,25 +41,38 @@ fun FeatureTile(
     modifier: Modifier = Modifier,
     status: String? = null
 ) {
-    val fill by animateColorAsState(
-        targetValue = if (active) FgCamAccent else Color(0xFF19191C),
-        animationSpec = tween(durationMillis = 200),
-        label = "tileFill"
+    val border by animateColorAsState(
+        targetValue = if (active) Color(0xAAFFFFFF) else TileBorder,
+        animationSpec = tween(durationMillis = 250),
+        label = "tileBorder"
     )
-    val ink = if (active) Color.Black else FgCamTextPrimary
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .height(100.dp)
-            .clip(RoundedCornerShape(22.dp))
-            .background(fill)
-            .clickable(onClickLabel = description, onClick = onClick)
-            .padding(12.dp),
-        verticalArrangement = Arrangement.SpaceBetween
+             .glassPressable(cornerRadius = 22.dp, active = active, onClick = onClick)
+            .border(1.dp, border, TileShape)
+            .padding(horizontal = 14.dp, vertical = 14.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp)
     ) {
-        Text(text = title, style = FgCamTypography.labelSmall, color = ink, maxLines = 3)
+        Text(
+            text = title,
+            style = FgCamTypography.labelMedium,
+            color = if (active) FgCamAccent else FgCamTextPrimary,
+            maxLines = 1
+        )
+        Text(
+            text = description,
+            style = FgCamTypography.labelSmall,
+            color = FgCamTextSecondary,
+            maxLines = 3
+        )
         if (!status.isNullOrBlank()) {
-            Text(text = status, style = FgCamTypography.labelMedium, color = ink, maxLines = 1)
+            Text(
+                text = status,
+                style = FgCamTypography.labelSmall,
+                color = if (active) FgCamAccent else FgCamTextSecondary,
+                maxLines = 1
+            )
         }
     }
 }

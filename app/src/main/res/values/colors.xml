@@ -5,8 +5,8 @@
     <color name="fgcam_border">#33FFFFFF</color>
     <color name="fgcam_text_primary">#FFFFFF</color>
     <color name="fgcam_text_secondary">#99FFFFFF</color>
-    <color name="fgcam_accent">#7AB8F5</color>
-    <color name="fgcam_success">#81C784</color>
-    <color name="fgcam_warning">#FFB74D</color>
-    <color name="fgcam_danger">#E57373</color>
+    <color name="fgcam_accent">#D6D6D6</color>
+    <color name="fgcam_success">#BDBDBD</color>
+    <color name="fgcam_warning">#D0D0D0</color>
+    <color name="fgcam_danger">#888888</color>
 </resources>

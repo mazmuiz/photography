@@ -35,9 +35,9 @@ Device validation is still required. CameraX may reject simultaneous Preview + I
 - Not compiled. No Gradle wrapper is included and this environment has no Gradle.
 
 ## Visual redesign pass 1 (design system)
-- Palette: matte near-black background (#0A0B0D), charcoal surfaces, single muted blue accent (#7AB8F5). The yellow accent and mint/teal glow were removed and mapped to the blue family across all UI components.
-- Glass surfaces keep the liquid-glass treatment with blue-tinted active glow.
-- Launcher icon redrawn as a matte lens with a thin blue ring on a charcoal background.
+- Palette: matte near-black background (#0A0B0D), charcoal surfaces, single muted monochrome silver accent (#D6D6D6). The yellow accent and mint/teal glow were removed and mapped to the neutral gray family across all UI components.
+- Glass surfaces keep the liquid-glass treatment with neutral gray-tinted active glow.
+- Launcher icon redrawn as a matte lens with a thin neutral gray ring on a charcoal background.
 - Splash screen now uses `ic_splash_lens`, which matches the launcher icon. The old `ic_shutter` is recoloured but no longer used by the theme.
 
 ## Still to do
@@ -47,7 +47,7 @@ Device validation is still required. CameraX may reject simultaneous Preview + I
 ## Visual redesign pass 2 (complete)
 - Gallery rewritten: matching background, clearer header with media count, rounded thumbnails, and a LIVE badge on photos that have a paired clip (detected from the `FGCAM_LIVE_` file name).
 - Top bar shows `LIVE <seconds>s` when Live Photo is active (LIVE mode or Live enabled).
-- Settings panel keeps its existing tabs and section headers, now using the blue accent.
+- Settings panel keeps its existing tabs and section headers, now using the monochrome silver accent.
 - Not compiled in this environment; device testing still required.
 
 ## Live Photo mode binding fix (2026-12-18)
@@ -72,9 +72,9 @@ Device validation is still required. CameraX may reject simultaneous Preview + I
 - Not compiled. No Gradle wrapper is included and this environment has no Gradle.
 
 ## Visual redesign pass 1 (design system)
-- Palette: matte near-black background (#0A0B0D), charcoal surfaces, single muted blue accent (#7AB8F5). The yellow accent and mint/teal glow were removed and mapped to the blue family across all UI components.
-- Glass surfaces keep the liquid-glass treatment with blue-tinted active glow.
-- Launcher icon redrawn as a matte lens with a thin blue ring on a charcoal background.
+- Palette: matte near-black background (#0A0B0D), charcoal surfaces, single muted monochrome silver accent (#D6D6D6). The yellow accent and mint/teal glow were removed and mapped to the neutral gray family across all UI components.
+- Glass surfaces keep the liquid-glass treatment with neutral gray-tinted active glow.
+- Launcher icon redrawn as a matte lens with a thin neutral gray ring on a charcoal background.
 - Splash screen now uses `ic_splash_lens`, which matches the launcher icon. The old `ic_shutter` is recoloured but no longer used by the theme.
 
 ## Still to do
@@ -84,7 +84,7 @@ Device validation is still required. CameraX may reject simultaneous Preview + I
 ## Visual redesign pass 2 (complete)
 - Gallery rewritten: matching background, clearer header with media count, rounded thumbnails, and a LIVE badge on photos that have a paired clip (detected from the `FGCAM_LIVE_` file name).
 - Top bar shows `LIVE <seconds>s` when Live Photo is active (LIVE mode or Live enabled).
-- Settings panel keeps its existing tabs and section headers, now using the blue accent.
+- Settings panel keeps its existing tabs and section headers, now using the monochrome silver accent.
 - Not compiled in this environment; device testing still required.
 
 ## Timer

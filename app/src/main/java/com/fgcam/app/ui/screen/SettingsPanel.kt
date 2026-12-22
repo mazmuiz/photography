@@ -6,8 +6,6 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -110,6 +108,14 @@ fun SettingsPanel(
     onSaveCustomPreset: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    var selectedTab by remember { mutableIntStateOf(0) }
+    val tabs = listOf(
+        stringResource(id = R.string.tab_camera),
+        stringResource(id = R.string.tab_video),
+        stringResource(id = R.string.tab_photo),
+        stringResource(id = R.string.tab_lut),
+        stringResource(id = R.string.tab_preset)
+    )
     var customPresetName by remember { mutableStateOf("") }
     val fullWidth: LazyGridItemSpanScope.() -> GridItemSpan = { GridItemSpan(maxLineSpan) }
 
@@ -118,11 +124,20 @@ fun SettingsPanel(
         modifier = modifier
             .fillMaxWidth()
             .fillMaxHeight(0.88f)
-            .shadow(24.dp, panelShape, clip = false)
+            .shadow(26.dp, panelShape, clip = false)
             .clip(panelShape)
-            // Opaque dark glass base: camera controls must never bleed through the sheet.
-            .background(Color(0xFF0B0B0C), panelShape)
-            .border(1.dp, Color(0x1FFFFFFF), panelShape)
+            .background(
+                Brush.verticalGradient(
+                    listOf(Color(0xE82A3442), Color(0xD9141B26), Color(0xEE080C12))
+                ),
+                panelShape
+            )
+            .border(
+                1.dp,
+                Brush.verticalGradient(listOf(Color(0xCCFFFFFF), Color(0x22FFFFFF))),
+                panelShape
+            )
+            .liquidGlass(cornerRadius = 28.dp)
             .padding(horizontal = 16.dp, vertical = 14.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
@@ -146,147 +161,30 @@ fun SettingsPanel(
             Box(modifier = Modifier.width(48.dp))
         }
 
+        LazyRow(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            items(tabs.indices.toList()) { idx ->
+                GlassButton(
+                    text = tabs[idx],
+                    active = selectedTab == idx,
+                    onClick = { selectedTab = idx }
+                )
+            }
+        }
+
         LazyVerticalGrid(
-            columns = GridCells.Fixed(3),
+            columns = GridCells.Fixed(2),
             modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
             contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 20.dp)
         ) {
-            item(span = fullWidth) { SectionHeader(text = "Atur bingkai") }
-            item {
-                        FeatureTile(
-                            title = "Grid",
-                            description = "Garis bantu komposisi 3x3, 4x4, atau silang.",
-                            status = settings.gridStyle.label,
-                            active = settings.gridStyle != com.fgcam.app.domain.model.GridStyle.OFF,
-                            onClick = onCycleGrid
-                        )
-                    }
-            item {
-                        FeatureTile(
-                            title = "Bingkai kaca",
-                            description = "Membungkus foto dengan bingkai kaca saat disimpan.",
-
-                            status = if (settings.glassFrameEnabled) "AKTIF" else "NONAKTIF",
-                            active = settings.glassFrameEnabled,
-                            onClick = { onToggleGlassFrame(!settings.glassFrameEnabled) }
-                        )
-                    }
-            item(span = fullWidth) { SectionHeader(text = "Saat memotret") }
-            item {
-                        FeatureTile(
-                            title = "Timer",
-                            description = "Tunda jepretan setelah tombol ditekan.",
-                            status = settings.timerSeconds.label,
-                            active = settings.timerSeconds != com.fgcam.app.domain.model.TimerSeconds.OFF,
-                            onClick = onCycleTimer
-                        )
-                    }
-            item {
-                        FeatureTile(
-                            title = "Foto Live",
-                            description = "Simpan video singkat pendamping foto.",
-                            status = if (settings.liveEnabled) "AKTIF" else "NONAKTIF",
-                            active = settings.liveEnabled,
-                            onClick = { onToggleLive(!settings.liveEnabled) }
-                        )
-                    }
-            item {
-                        FeatureTile(
-                            title = "Getaran tombol",
-                            description = "Getaran halus saat shutter ditekan.",
-                            status = if (settings.hapticEnabled) "AKTIF" else "NONAKTIF",
-                            active = settings.hapticEnabled,
-                            onClick = { onToggleHaptic(!settings.hapticEnabled) }
-                        )
-                    }
-            item(span = fullWidth) {
-                        Row(modifier = Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            listOf(3, 6, 10).forEach { sec ->
-                                GlassButton(
-                                    text = "$sec DETIK",
-                                    active = settings.liveSeconds == sec,
-                                    onClick = { onSetLiveSeconds(sec) }
-                                )
-                            }
-                        }
-                    }
-            item(span = fullWidth) { SectionHeader(text = "Stabilisasi") }
-            item(span = fullWidth) {
-                        Column(
-                            modifier = Modifier.fillMaxWidth().liquidGlass(cornerRadius = 20.dp, activeGlow = false).padding(12.dp),
-                            verticalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            Text(
-                                text = "Pilih karakter stabilisasi sesuai gerakan dan kemampuan perangkat.",
-                                style = FgCamTypography.labelSmall,
-                                color = FgCamTextSecondary
-                            )
-                            Row(modifier = Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                val current = com.fgcam.app.domain.model.StabilizationMode.detect(settings)
-                                com.fgcam.app.domain.model.StabilizationMode.values().forEach { mode ->
-                                    GlassButton(text = mode.label, active = current == mode, onClick = { onSetStabilization(mode) })
-                                }
-                            }
-                        }
-                    }
-            item {
-                        FeatureTile(
-                            title = "Stabilizer EIS",
-                            description = "Stabilisasi digital untuk mengurangi guncangan.",
-                            status = if (settings.eisEnabled) "AKTIF" else "NONAKTIF",
-                            active = settings.eisEnabled,
-                            onClick = { onToggleEis(!settings.eisEnabled) }
-                        )
-                    }
-            item {
-                        FeatureTile(
-                            title = "Stabilizer OIS",
-                            description = "Stabilisasi optik jika lensa mendukung.",
-                            status = if (settings.oisEnabled) "AKTIF" else "NONAKTIF",
-                            active = settings.oisEnabled,
-                            onClick = { onToggleOis(!settings.oisEnabled) }
-                        )
-                    }
-            item {
-                        FeatureTile(
-                            title = "Walking Stabilization",
-                            description = "Meredam guncangan saat berjalan.",
-                            status = if (settings.walkingStabilizationEnabled) "AKTIF" else "NONAKTIF",
-                            active = settings.walkingStabilizationEnabled,
-                            onClick = { onToggleWalkStab(!settings.walkingStabilizationEnabled) }
-                        )
-                    }
-            item {
-                        FeatureTile(
-                            title = "Anti-Shake",
-                            description = "Mengurangi getaran tangan saat memotret.",
-                            status = if (settings.antiShakeEnabled) "AKTIF" else "NONAKTIF",
-                            active = settings.antiShakeEnabled,
-                            onClick = { onToggleAntiShake(!settings.antiShakeEnabled) }
-                        )
-                    }
-            item(span = fullWidth) {
-                        FeatureSliderTile(
-                            label = "Walking Stabilizer Intensity",
-                            hint = "Kekuatan peredaman saat berjalan.",
-                            valueText = "${(settings.walkingStabilizationIntensity * 100).roundToInt()}%",
-                            value = settings.walkingStabilizationIntensity,
-                            onValueChange = onWalkStabIntensityChange
-                        )
-                    }
-            item(span = fullWidth) {
-                        FeatureSliderTile(
-                            label = "Anti-Shake Intensity",
-                            hint = "Kekuatan pengurangan getaran tangan.",
-                            valueText = "${(settings.antiShakeIntensity * 100).roundToInt()}%",
-                            value = settings.antiShakeIntensity,
-                            onValueChange = onAntiShakeIntensityChange
-                        )
-                    }
-            item(span = fullWidth) { SectionHeader(text = "Video") }
-            item {
+            when (selectedTab) {
+                0 -> {
+                    item(span = fullWidth) { SectionHeader(text = "Kamera") }
+                    item {
                         FeatureTile(
                             title = "Resolusi video",
                             description = "Kualitas video sesuai dukungan perangkat.",
@@ -295,38 +193,18 @@ fun SettingsPanel(
                             onClick = onCycleVideoResolution
                         )
                     }
-            item {
+                    item {
                         FeatureTile(
-                            title = "Rekam audio",
-                            description = "Rekam suara bersama video.",
-                            status = if (settings.audioRecordingEnabled) "AKTIF" else "NONAKTIF",
-                            active = settings.audioRecordingEnabled,
-                            onClick = { onToggleAudio(!settings.audioRecordingEnabled) }
+                            title = "Resolusi foto",
+                            description = "Ukuran JPEG kamera belakang.",
+                            status = if (settings.photoSize.isBlank()) "OTOMATIS" else settings.photoSize.replace("x", " × "),
+                            active = settings.photoSize.isNotBlank(),
+                            onClick = onCyclePhotoSize
                         )
                     }
-            item {
-                        FeatureTile(
-                            title = "10-bit HDR Video",
-                            description = "Video 10-bit HDR: warna lebih luas, file lebih besar.",
-
-                            status = if (settings.hdr10BitVideoEnabled) "10-BIT HDR" else "8-BIT",
-                            active = settings.hdr10BitVideoEnabled,
-                            onClick = { onToggle10BitHdr(!settings.hdr10BitVideoEnabled) }
-                        )
-                    }
-            item {
-                        FeatureTile(
-                            title = "LOG Profile",
-                            description = "Profil LOG untuk diedit: gambar datar, tone lebih fleksibel.",
-
-                            status = if (settings.logProfileEnabled) "AKTIF" else "NONAKTIF",
-                            active = settings.logProfileEnabled,
-                            onClick = { onToggleLog(!settings.logProfileEnabled) }
-                        )
-                    }
-            item(span = fullWidth) {
+                    item(span = fullWidth) {
                         Column(
-                            modifier = Modifier.fillMaxWidth().liquidGlass(cornerRadius = 20.dp, activeGlow = false).padding(12.dp),
+                            modifier = Modifier.fillMaxWidth().liquidGlass(cornerRadius = 20.dp, activeGlow = true).padding(12.dp),
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             Text("Frame per detik", style = FgCamTypography.labelMedium, color = FgCamTextPrimary)
@@ -334,8 +212,8 @@ fun SettingsPanel(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .clip(RoundedCornerShape(18.dp))
-                                    .background(Color(0xFF111113))
-                                    .border(1.dp, Color(0x1FFFFFFF), RoundedCornerShape(18.dp))
+                                    .background(Color(0xE61B2430))
+                                    .border(1.dp, Color(0x44777777), RoundedCornerShape(18.dp))
                                     .padding(5.dp),
                                 horizontalArrangement = Arrangement.spacedBy(6.dp)
                             ) {
@@ -350,35 +228,53 @@ fun SettingsPanel(
                             }
                         }
                     }
-            item(span = fullWidth) {
-                        Text(
-                            text = "Bitrate video: makin tinggi makin tajam, tapi file makin besar.",
-                            style = FgCamTypography.labelSmall,
-                            color = FgCamTextSecondary
+                    item {
+                        FeatureTile(
+                            title = "Timer",
+                            description = "Tunda jepretan setelah tombol ditekan.",
+                            status = settings.timerSeconds.label,
+                            active = settings.timerSeconds != com.fgcam.app.domain.model.TimerSeconds.OFF,
+                            onClick = onCycleTimer
                         )
                     }
-            item(span = fullWidth) {
-                        Row(modifier = Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            VideoBitrate.entries.forEach { br ->
-                                GlassButton(
-                                    text = "${br.mbps}M (~${br.estimatedMbPerMinute}MB/m)",
-                                    active = settings.videoBitrate == br,
-                                    onClick = { onBitrateChange(br) }
-                                )
+                    item {
+                        FeatureTile(
+                            title = "Foto Live",
+                            description = "Simpan video singkat pendamping foto.",
+                            status = if (settings.liveEnabled) "AKTIF" else "NONAKTIF",
+                            active = settings.liveEnabled,
+                            onClick = { onToggleLive(!settings.liveEnabled) }
+                        )
+                    }
+                    item {
+                        FeatureTile(
+                            title = "Grid",
+                            description = "Garis bantu komposisi 3x3, 4x4, atau silang.",
+                            status = settings.gridStyle.label,
+                            active = settings.gridStyle != com.fgcam.app.domain.model.GridStyle.OFF,
+                            onClick = onCycleGrid
+                        )
+                    }
+                    item(span = fullWidth) {
+                        Column(
+                            modifier = Modifier.fillMaxWidth().liquidGlass(cornerRadius = 20.dp, activeGlow = true).padding(12.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            SectionHeader(text = "Stabilisasi")
+                            Text(
+                                text = "Pilih karakter stabilisasi sesuai gerakan dan kemampuan perangkat.",
+                                style = FgCamTypography.labelSmall,
+                                color = FgCamTextSecondary
+                            )
+                            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                val current = com.fgcam.app.domain.model.StabilizationMode.detect(settings)
+                                com.fgcam.app.domain.model.StabilizationMode.values().forEach { mode ->
+                                    GlassButton(text = mode.label, active = current == mode, onClick = { onSetStabilization(mode) })
+                                }
                             }
                         }
                     }
-            item(span = fullWidth) { SectionHeader(text = "Fokus dan cahaya") }
-            item {
-                        FeatureTile(
-                            title = "Peaking fokus",
-                            description = "Menandai tepi tajam untuk fokus manual.",
-                            status = if (settings.peakingEnabled) "AKTIF" else "NONAKTIF",
-                            active = settings.peakingEnabled,
-                            onClick = { onTogglePeaking(!settings.peakingEnabled) }
-                        )
-                    }
-            item(span = fullWidth) {
+                    item(span = fullWidth) {
                         FeatureTile(
                             title = "HDR Ultra",
                             description = "Menggabungkan beberapa exposure untuk detail area terang dan gelap.",
@@ -387,7 +283,88 @@ fun SettingsPanel(
                             onClick = { onToggleHdrUltra(!settings.hdrUltraEnabled) }
                         )
                     }
-            item(span = fullWidth) {
+                    item {
+                        FeatureTile(
+                            title = "Getaran tombol",
+                            description = "Getaran halus saat shutter ditekan.",
+                            status = if (settings.hapticEnabled) "AKTIF" else "NONAKTIF",
+                            active = settings.hapticEnabled,
+                            onClick = { onToggleHaptic(!settings.hapticEnabled) }
+                        )
+                    }
+                    item {
+                        FeatureTile(
+                            title = "Rekam audio",
+                            description = "Rekam suara bersama video.",
+                            status = if (settings.audioRecordingEnabled) "AKTIF" else "NONAKTIF",
+                            active = settings.audioRecordingEnabled,
+                            onClick = { onToggleAudio(!settings.audioRecordingEnabled) }
+                        )
+                    }
+                    item {
+                        FeatureTile(
+                            title = "Stabilizer EIS",
+                            description = "Stabilisasi digital untuk mengurangi guncangan.",
+                            status = if (settings.eisEnabled) "AKTIF" else "NONAKTIF",
+                            active = settings.eisEnabled,
+                            onClick = { onToggleEis(!settings.eisEnabled) }
+                        )
+                    }
+                    item {
+                        FeatureTile(
+                            title = "Stabilizer OIS",
+                            description = "Stabilisasi optik jika lensa mendukung.",
+                            status = if (settings.oisEnabled) "AKTIF" else "NONAKTIF",
+                            active = settings.oisEnabled,
+                            onClick = { onToggleOis(!settings.oisEnabled) }
+                        )
+                    }
+                    item {
+                        FeatureTile(
+                            title = "Walking Stabilization",
+                            description = "Meredam guncangan saat berjalan.",
+                            status = if (settings.walkingStabilizationEnabled) "AKTIF" else "NONAKTIF",
+                            active = settings.walkingStabilizationEnabled,
+                            onClick = { onToggleWalkStab(!settings.walkingStabilizationEnabled) }
+                        )
+                    }
+                    item(span = fullWidth) {
+                        FeatureSliderTile(
+                            label = "Walking Stabilizer Intensity",
+                            hint = "Kekuatan peredaman saat berjalan.",
+                            valueText = "${(settings.walkingStabilizationIntensity * 100).roundToInt()}%",
+                            value = settings.walkingStabilizationIntensity,
+                            onValueChange = onWalkStabIntensityChange
+                        )
+                    }
+                    item {
+                        FeatureTile(
+                            title = "Anti-Shake",
+                            description = "Mengurangi getaran tangan saat memotret.",
+                            status = if (settings.antiShakeEnabled) "AKTIF" else "NONAKTIF",
+                            active = settings.antiShakeEnabled,
+                            onClick = { onToggleAntiShake(!settings.antiShakeEnabled) }
+                        )
+                    }
+                    item(span = fullWidth) {
+                        FeatureSliderTile(
+                            label = "Anti-Shake Intensity",
+                            hint = "Kekuatan pengurangan getaran tangan.",
+                            valueText = "${(settings.antiShakeIntensity * 100).roundToInt()}%",
+                            value = settings.antiShakeIntensity,
+                            onValueChange = onAntiShakeIntensityChange
+                        )
+                    }
+                    item {
+                        FeatureTile(
+                            title = "Peaking fokus",
+                            description = "Menandai tepi tajam untuk fokus manual.",
+                            status = if (settings.peakingEnabled) "AKTIF" else "NONAKTIF",
+                            active = settings.peakingEnabled,
+                            onClick = { onTogglePeaking(!settings.peakingEnabled) }
+                        )
+                    }
+                    item(span = fullWidth) {
                         FeatureSliderTile(
                             label = "Kompensasi EV",
                             hint = "Membuat gambar lebih terang (+) atau lebih gelap (−).",
@@ -397,17 +374,59 @@ fun SettingsPanel(
                             onValueChange = onSetExposureEv
                         )
                     }
-            item(span = fullWidth) { SectionHeader(text = "Hasil foto") }
-            item {
-                        FeatureTile(
-                            title = "Resolusi foto",
-                            description = "Ukuran JPEG kamera belakang.",
-                            status = if (settings.photoSize.isBlank()) "OTOMATIS" else settings.photoSize.replace("x", " × "),
-                            active = settings.photoSize.isNotBlank(),
-                            onClick = onCyclePhotoSize
+                }
+                1 -> {
+                                        item(span = fullWidth) {
+                        Text(
+                            text = "Bitrate video: makin tinggi makin tajam, tapi file makin besar.",
+                            style = FgCamTypography.labelSmall,
+                            color = FgCamTextSecondary
                         )
                     }
-            item {
+item(span = fullWidth) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            VideoBitrate.entries.forEach { br ->
+                                GlassButton(
+                                    text = "${br.mbps}M (~${br.estimatedMbPerMinute}MB/m)",
+                                    active = settings.videoBitrate == br,
+                                    onClick = { onBitrateChange(br) }
+                                )
+                            }
+                        }
+                    }
+                    item {
+                        FeatureTile(
+                            title = "10-bit HDR Video",
+                            description = "Video 10-bit HDR: warna lebih luas, file lebih besar.",
+
+                            status = if (settings.hdr10BitVideoEnabled) "10-BIT HDR" else "8-BIT",
+                            active = settings.hdr10BitVideoEnabled,
+                            onClick = { onToggle10BitHdr(!settings.hdr10BitVideoEnabled) }
+                        )
+                    }
+                    item {
+                        FeatureTile(
+                            title = "LOG Profile",
+                            description = "Profil LOG untuk diedit: gambar datar, tone lebih fleksibel.",
+
+                            status = if (settings.logProfileEnabled) "AKTIF" else "NONAKTIF",
+                            active = settings.logProfileEnabled,
+                            onClick = { onToggleLog(!settings.logProfileEnabled) }
+                        )
+                    }
+                    item {
+                        FeatureTile(
+                            title = "Bingkai kaca",
+                            description = "Membungkus foto dengan bingkai kaca saat disimpan.",
+
+                            status = if (settings.glassFrameEnabled) "AKTIF" else "NONAKTIF",
+                            active = settings.glassFrameEnabled,
+                            onClick = { onToggleGlassFrame(!settings.glassFrameEnabled) }
+                        )
+                    }
+                }
+                2 -> {
+                    item {
                         FeatureTile(
                             title = "Full Smooth",
                             description = "Menghaluskan noise/tekstur secara ringan pada foto tersimpan sambil menjaga tepi. Tidak mengubah preview langsung.",
@@ -416,7 +435,16 @@ fun SettingsPanel(
                             status = if (settings.smoothEnabled) "AKTIF" else "NONAKTIF"
                         )
                     }
-            item {
+                    item(span = fullWidth) {
+                        FeatureSliderTile(
+                            label = "Smooth Intensity",
+                            hint = "Atur kelembutan seluruh foto. Nilai tinggi memberi efek lebih kuat.",
+                            valueText = "${(settings.smoothIntensity * 100).roundToInt()}%",
+                            value = settings.smoothIntensity,
+                            onValueChange = onSmoothIntensityChange
+                        )
+                    }
+                    item {
                         val modelReady = com.fgcam.app.processing.DepthBokeh.isAvailable()
                         FeatureTile(
                             title = "Bokeh AI (latar buram)",
@@ -432,16 +460,7 @@ fun SettingsPanel(
                             } else "NONAKTIF"
                         )
                     }
-            item(span = fullWidth) {
-                        FeatureSliderTile(
-                            label = "Smooth Intensity",
-                            hint = "Atur kelembutan seluruh foto. Nilai tinggi memberi efek lebih kuat.",
-                            valueText = "${(settings.smoothIntensity * 100).roundToInt()}%",
-                            value = settings.smoothIntensity,
-                            onValueChange = onSmoothIntensityChange
-                        )
-                    }
-            item(span = fullWidth) {
+                    item(span = fullWidth) {
                         FeatureSliderTile(
                             label = "Kekuatan Bokeh",
                             valueText = "${(settings.bokehStrength * 100).roundToInt()}%",
@@ -450,7 +469,18 @@ fun SettingsPanel(
                             hint = "Seberapa buram latar di luar objek fokus."
                         )
                     }
-            item(span = fullWidth) {
+                    item(span = fullWidth) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            listOf(3, 6, 10).forEach { sec ->
+                                GlassButton(
+                                    text = "$sec DETIK",
+                                    active = settings.liveSeconds == sec,
+                                    onClick = { onSetLiveSeconds(sec) }
+                                )
+                            }
+                        }
+                    }
+                    item(span = fullWidth) {
                         FeatureSliderTile(
                             label = "Adaptive Sharpening",
                             hint = "Menajamkan tepi. Terlalu tinggi bisa muncul halo.",
@@ -459,7 +489,7 @@ fun SettingsPanel(
                             onValueChange = onSharpeningChange
                         )
                     }
-            item(span = fullWidth) {
+                    item(span = fullWidth) {
                         FeatureSliderTile(
                             label = "Ketajaman Camera",
                             hint = "Ketajaman tambahan yang digabung dengan sharpening untuk memperjelas tepi objek.",
@@ -468,7 +498,7 @@ fun SettingsPanel(
                             onValueChange = onCameraSharpnessChange
                         )
                     }
-            item(span = fullWidth) {
+                    item(span = fullWidth) {
                         FeatureSliderTile(
                             label = "Kejernihan",
                             valueText = "${(settings.clarityAmount * 100).roundToInt()}%",
@@ -477,7 +507,7 @@ fun SettingsPanel(
                             hint = "Kontras lokal: detail sedang tampak lebih jelas tanpa halo kuat."
                         )
                     }
-            item(span = fullWidth) {
+                    item(span = fullWidth) {
                         FeatureSliderTile(
                             label = "Kontras",
                             valueText = "${(settings.contrastAmount * 100).roundToInt()}%",
@@ -487,15 +517,15 @@ fun SettingsPanel(
                             hint = "Selisih terang dan gelap. Naikkan untuk lebih tegas, turunkan untuk lebih datar."
                         )
                     }
-            item(span = fullWidth) {
+                                        item(span = fullWidth) {
                         Text(
                             text = "Noise reduction: meredam bintik, tapi detail ikut berkurang.",
                             style = FgCamTypography.labelSmall,
                             color = FgCamTextSecondary
                         )
                     }
-            item(span = fullWidth) {
-                        Row(modifier = Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+item(span = fullWidth) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             NoiseLevel.entries.forEach { level ->
                                 GlassButton(
                                     text = "NR ${level.label}",
@@ -505,22 +535,23 @@ fun SettingsPanel(
                             }
                         }
                     }
-            item(span = fullWidth) { SectionHeader(text = "Warna (LUT)") }
-            item(span = fullWidth) {
+                                    }
+                3 -> {
+                                        item(span = fullWidth) {
                         Text(
                             text = "Tambah file LUT .cube sendiri untuk gaya warna kustom.",
                             style = FgCamTypography.labelSmall,
                             color = FgCamTextSecondary
                         )
                     }
-            item(span = fullWidth) {
+item(span = fullWidth) {
                         GlassButton(
                             text = "IMPORT .CUBE LUT",
                             active = false,
                             onClick = onRequestImportLut
                         )
                     }
-            item(span = fullWidth) {
+                    item(span = fullWidth) {
                         FeatureSliderTile(
                             label = "LUT Intensity",
                             hint = "Seberapa kuat gaya warna LUT diterapkan.",
@@ -529,7 +560,7 @@ fun SettingsPanel(
                             onValueChange = onLutIntensityChange
                         )
                     }
-            gridItems(items = luts, key = { it.id }) { lut ->
+                    gridItems(items = luts, key = { it.id }) { lut ->
                         FeatureTile(
                             title = "${lut.name} (${lut.cubeSize}³)",
                             description = "Gaya warna yang diterapkan ke gambar.",
@@ -539,15 +570,16 @@ fun SettingsPanel(
                             onClick = { onSelectLut(lut) }
                         )
                     }
-            item(span = fullWidth) { SectionHeader(text = "Preset") }
-            item(span = fullWidth) {
+                }
+                4 -> {
+                                        item(span = fullWidth) {
                         Text(
                             text = "Simpan pengaturan saat ini sebagai preset baru.",
                             style = FgCamTypography.labelSmall,
                             color = FgCamTextSecondary
                         )
                     }
-            item(span = fullWidth) {
+item(span = fullWidth) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -574,7 +606,7 @@ fun SettingsPanel(
                             }
                         }
                     }
-            item(span = fullWidth) {
+                    item(span = fullWidth) {
                         FeatureTile(
                             title = "Gaya iPhone (netral)",
                             description = "Warna lebih natural, detail lembut",
@@ -582,7 +614,7 @@ fun SettingsPanel(
                             onClick = onApplyLook
                         )
                     }
-            item(span = fullWidth) {
+                    item(span = fullWidth) {
                         FeatureTile(
                             title = "Profil perangkat",
                             description = "Sesuaikan default untuk HP ini",
@@ -590,7 +622,7 @@ fun SettingsPanel(
                             onClick = onApplyDeviceProfile
                         )
                     }
-            presets.forEach { preset ->
+                    presets.forEach { preset ->
                         item(span = fullWidth) {
                             FeatureTile(
                                 title = "${preset.name}${if (preset.isBuiltIn) "" else " [CUSTOM]"}",
@@ -600,6 +632,8 @@ fun SettingsPanel(
                             )
                         }
                     }
+                }
+            }
         }
     }
 }
