@@ -82,6 +82,7 @@ import com.fgcam.app.ui.components.glassPressable
 import com.fgcam.app.ui.components.liquidGlass
 import com.fgcam.app.ui.components.HorizonLevel
 import com.fgcam.app.ui.components.ModeSelector
+import com.fgcam.app.ui.components.swipeModes
 import com.fgcam.app.ui.components.ShutterButton
 import com.fgcam.app.ui.components.GridOverlay
 import com.fgcam.app.ui.components.PeakingOverlay
@@ -142,6 +143,21 @@ fun CameraScreen(
     var galleryOpen by remember { mutableStateOf(false) }
     BackHandler(enabled = galleryOpen || settingsOpen) {
         if (galleryOpen) galleryOpen = false else settingsOpen = false
+    }
+    val modeIndex = when (settings.mode) {
+        CameraMode.VIDEO, CameraMode.CINEMATIC -> 0
+        CameraMode.PRO -> 3
+        CameraMode.PORTRAIT -> 4
+        else -> if (settings.liveEnabled) 2 else 1
+    }
+    val selectMode: (Int) -> Unit = { target ->
+        val index = target.coerceIn(0, 4)
+        if (index != modeIndex && !isRecording) {
+            val modes = listOf(CameraMode.VIDEO, CameraMode.FOTO, CameraMode.FOTO, CameraMode.PRO, CameraMode.PORTRAIT)
+            settingsViewModel.setMode(modes[index])
+            settingsViewModel.setLive(index == 2)
+            proPanelOpen = index == 3
+        }
     }
     var shutterPressed by remember { mutableStateOf(false) }
     var viewWidthPx by remember { mutableFloatStateOf(1080f) }
@@ -258,6 +274,7 @@ fun CameraScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .scale(modeAnimScale)
+                .swipeModes { selectMode(modeIndex + it) }
                 .pointerInput(Unit) {
                     detectTransformGestures { _, _, zoomChange, _ ->
                         val nextZoom = (settings.zoomRatio * zoomChange).coerceIn(1.0f, 8.0f)
@@ -406,89 +423,6 @@ fun CameraScreen(
                 .padding(horizontal = 12.dp, vertical = 12.dp)
         )
 
-        // Small floating LUT label mirrors the neutral-glass reference layout.
-        Row(
-            modifier = Modifier
-                .align(Alignment.TopStart)
-                .padding(start = 14.dp, top = 76.dp)
-                .liquidGlass(cornerRadius = 18.dp)
-                .clickable { settingsOpen = true }
-                .padding(horizontal = 12.dp, vertical = 8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(7.dp)
-        ) {
-            Text(
-                text = "LUT",
-                style = FgCamTypography.labelSmall,
-                color = FgCamTextPrimary
-            )
-            Text(
-                text = activeLut?.name ?: "OFF",
-                style = FgCamTypography.labelSmall,
-                color = FgCamTextPrimary
-            )
-            Text(
-                text = "${(settings.lutIntensity * 100).toInt()}%",
-                style = FgCamTypography.labelSmall,
-                color = FgCamTextPrimary.copy(alpha = 0.72f)
-            )
-        }
-
-        // Floating stabilization control inspired by the reference design.
-        Column(
-            modifier = Modifier
-                .align(Alignment.CenterStart)
-                .padding(start = 12.dp, end = 0.dp)
-                .liquidGlass(cornerRadius = 18.dp)
-                .clickable { settingsViewModel.setWalkingStabilization(!settings.walkingStabilizationEnabled) }
-                .padding(horizontal = 12.dp, vertical = 10.dp),
-            verticalArrangement = Arrangement.spacedBy(3.dp)
-        ) {
-            Text(
-                text = "Stabilisasi Kamera",
-                style = FgCamTypography.labelSmall,
-                color = FgCamTextPrimary
-            )
-            Text(
-                text = if (settings.walkingStabilizationEnabled) "WALK ON  ▾" else "STANDAR  ▾",
-                style = FgCamTypography.labelSmall,
-                color = FgCamAccent
-            )
-        }
-
-        // Compact right-side quick tools.
-        Column(
-            modifier = Modifier
-                .align(Alignment.CenterEnd)
-                .padding(end = 10.dp)
-                .liquidGlass(cornerRadius = 20.dp)
-                .padding(horizontal = 12.dp, vertical = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            Text(
-                text = "Pro  ›",
-                style = FgCamTypography.labelMedium,
-                color = FgCamTextPrimary,
-                modifier = Modifier.clickable {
-                    settingsViewModel.setMode(CameraMode.PRO)
-                    proPanelOpen = true
-                }.padding(vertical = 5.dp)
-            )
-            Text(
-                text = "LUT",
-                style = FgCamTypography.labelMedium,
-                color = FgCamTextPrimary,
-                modifier = Modifier.clickable { settingsOpen = true }.padding(vertical = 5.dp)
-            )
-            Text(
-                text = "↶ Reset",
-                style = FgCamTypography.labelMedium,
-                color = FgCamTextPrimary,
-                modifier = Modifier.clickable { settingsViewModel.applyNeutralLook() }.padding(vertical = 5.dp)
-            )
-        }
-
         if (!lastMessage.isNullOrBlank()) {
             GlassButton(
                 text = lastMessage.orEmpty(),
@@ -556,9 +490,9 @@ fun CameraScreen(
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 ModeSelector(
-                    selectedMode = settings.mode,
-                    onSelectMode = { mode -> settingsViewModel.setMode(mode) },
-                    onLutClick = { settingsOpen = true }
+                    selectedIndex = modeIndex,
+                    onSelect = selectMode,
+                    modifier = Modifier.padding(horizontal = 8.dp)
                 )
 
             Box(
@@ -568,9 +502,9 @@ fun CameraScreen(
             ) {
                 Box(
                     modifier = Modifier
-                        .size(44.dp)
+                        .size(52.dp)
                         .align(Alignment.CenterStart)
-                        .glassPressable(cornerRadius = 22.dp) { galleryOpen = true },
+                        .glassPressable(cornerRadius = 18.dp) { galleryOpen = true },
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
@@ -590,41 +524,22 @@ fun CameraScreen(
                     modifier = Modifier.align(Alignment.Center)
                 )
 
-                Row(
-                    modifier = Modifier.align(Alignment.CenterEnd),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    verticalAlignment = Alignment.CenterVertically
+                Box(
+                    modifier = Modifier
+                        .size(52.dp)
+                        .align(Alignment.CenterEnd)
+                        .glassPressable(cornerRadius = 18.dp) {
+                            cameraViewModel.switchCamera()
+                            cameraViewModel.bindCamera(lifecycleOwner, previewView, settings, activeLut)
+                        },
+                    contentAlignment = Alignment.Center
                 ) {
-                    Box(
-                        modifier = Modifier
-                            .size(44.dp)
-                            .glassPressable(cornerRadius = 22.dp, active = settingsOpen, growOnActive = false) { settingsOpen = !settingsOpen },
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(
-                            painter = painterResource(id = R.drawable.ic_settings),
-                            contentDescription = stringResource(id = R.string.cd_settings),
-                            tint = FgCamTextPrimary,
-                            modifier = Modifier.size(26.dp)
-                        )
-                    }
-
-                    Box(
-                        modifier = Modifier
-                            .size(44.dp)
-                            .glassPressable(cornerRadius = 22.dp) {
-                                cameraViewModel.switchCamera()
-                                cameraViewModel.bindCamera(lifecycleOwner, previewView, settings, activeLut)
-                            },
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(
-                            painter = painterResource(id = R.drawable.ic_camera_switch),
-                            contentDescription = stringResource(id = R.string.cd_switch_camera),
-                            tint = FgCamTextPrimary,
-                            modifier = Modifier.size(26.dp)
-                        )
-                    }
+                    Icon(
+                        painter = painterResource(id = R.drawable.ic_camera_switch),
+                        contentDescription = stringResource(id = R.string.cd_switch_camera),
+                        tint = FgCamTextPrimary,
+                        modifier = Modifier.size(26.dp)
+                    )
                 }
             }
             }
