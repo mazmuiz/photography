@@ -117,7 +117,7 @@ class CameraSettingsDataStore(private val context: Context) {
             ?: TimerSeconds.OFF
         val noise = prefs[Keys.NOISE_REDUCTION]?.let {
             runCatching { NoiseLevel.valueOf(it) }.getOrNull()
-        } ?: NoiseLevel.MEDIUM
+        } ?: NoiseLevel.LOW
         val bitrate = prefs[Keys.VIDEO_BITRATE]?.let {
             runCatching { VideoBitrate.valueOf(it) }.getOrNull()
         } ?: VideoBitrate.MEDIUM
@@ -131,14 +131,14 @@ class CameraSettingsDataStore(private val context: Context) {
             flashMode = flash,
             timerSeconds = timer,
             zoomRatio = prefs[Keys.ZOOM] ?: 1.0f,
-            sharpeningAmount = prefs[Keys.SHARPENING] ?: 0.52f,
-            cameraSharpness = prefs[Keys.CAMERA_SHARPNESS] ?: 0.62f,
+            sharpeningAmount = prefs[Keys.SHARPENING] ?: 0.40f,
+            cameraSharpness = prefs[Keys.CAMERA_SHARPNESS] ?: 0.40f,
             noiseReduction = noise,
             activeLutId = prefs[Keys.ACTIVE_LUT_ID],
             lutEnabled = prefs[Keys.LUT_ENABLED] ?: false,
             lutIntensity = prefs[Keys.LUT_INTENSITY] ?: 0.8f,
             smoothEnabled = prefs[Keys.SMOOTH_ENABLED] ?: true,
-            smoothIntensity = prefs[Keys.SMOOTH_INTENSITY] ?: 0.28f,
+            smoothIntensity = prefs[Keys.SMOOTH_INTENSITY] ?: 0.25f,
             walkingStabilizationEnabled = prefs[Keys.WALK_STAB] ?: false,
             walkingStabilizationIntensity = prefs[Keys.WALK_STAB_INTENSITY] ?: 0.5f,
             antiShakeEnabled = prefs[Keys.ANTI_SHAKE] ?: false,

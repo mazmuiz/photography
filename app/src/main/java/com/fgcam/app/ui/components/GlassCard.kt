@@ -34,18 +34,18 @@ fun Modifier.liquidGlass(
     activeGlow: Boolean = false
 ): Modifier {
     val shape = RoundedCornerShape(cornerRadius)
-    val tint = if (activeGlow) Color(0xFF7AB8F5) else Color(0xFFB8D9FF)
+    val tint = if (activeGlow) Color(0xFFE2E2E2) else Color(0xFFDADADA)
     val fill = Brush.linearGradient(
         colors = if (activeGlow) {
-            listOf(Color(0x559BD5FF), Color(0x252A91A0), Color(0x6603060B))
+            listOf(Color(0x55FFFFFF), Color(0x25202020), Color(0x6603060B))
         } else {
             listOf(Color(0x30FFFFFF), Color(0x14D8EEFF), Color(0x6603060B))
         }
     )
     val rim = Brush.verticalGradient(
         colors = listOf(
-            if (activeGlow) Color(0xD69BD5FF) else Color(0x99FFFFFF),
-            if (activeGlow) Color(0x559BD5FF) else Color(0x228DB9D8),
+            if (activeGlow) Color(0xD6FFFFFF) else Color(0x99FFFFFF),
+            if (activeGlow) Color(0x55FFFFFF) else Color(0x22FFFFFF),
             Color(0x1AFFFFFF)
         )
     )

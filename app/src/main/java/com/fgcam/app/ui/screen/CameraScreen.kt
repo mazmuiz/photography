@@ -434,6 +434,61 @@ fun CameraScreen(
             )
         }
 
+        // Floating stabilization control inspired by the reference design.
+        Column(
+            modifier = Modifier
+                .align(Alignment.CenterStart)
+                .padding(start = 12.dp, end = 0.dp)
+                .liquidGlass(cornerRadius = 18.dp)
+                .clickable { settingsViewModel.setWalkingStabilization(!settings.walkingStabilizationEnabled) }
+                .padding(horizontal = 12.dp, vertical = 10.dp),
+            verticalArrangement = Arrangement.spacedBy(3.dp)
+        ) {
+            Text(
+                text = "Stabilisasi Kamera",
+                style = FgCamTypography.labelSmall,
+                color = FgCamTextPrimary
+            )
+            Text(
+                text = if (settings.walkingStabilizationEnabled) "WALK ON  ▾" else "STANDAR  ▾",
+                style = FgCamTypography.labelSmall,
+                color = FgCamAccent
+            )
+        }
+
+        // Compact right-side quick tools.
+        Column(
+            modifier = Modifier
+                .align(Alignment.CenterEnd)
+                .padding(end = 10.dp)
+                .liquidGlass(cornerRadius = 20.dp)
+                .padding(horizontal = 12.dp, vertical = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Text(
+                text = "Pro  ›",
+                style = FgCamTypography.labelMedium,
+                color = FgCamTextPrimary,
+                modifier = Modifier.clickable {
+                    settingsViewModel.setMode(CameraMode.PRO)
+                    proPanelOpen = true
+                }.padding(vertical = 5.dp)
+            )
+            Text(
+                text = "LUT",
+                style = FgCamTypography.labelMedium,
+                color = FgCamTextPrimary,
+                modifier = Modifier.clickable { settingsOpen = true }.padding(vertical = 5.dp)
+            )
+            Text(
+                text = "↶ Reset",
+                style = FgCamTypography.labelMedium,
+                color = FgCamTextPrimary,
+                modifier = Modifier.clickable { settingsViewModel.applyNeutralLook() }.padding(vertical = 5.dp)
+            )
+        }
+
         if (!lastMessage.isNullOrBlank()) {
             GlassButton(
                 text = lastMessage.orEmpty(),
@@ -485,7 +540,11 @@ fun CameraScreen(
                 onSelectZoom = { z ->
                     settingsViewModel.setZoom(z)
                     cameraViewModel.setZoom(z)
-                }
+                },
+                modifier = Modifier
+                    .liquidGlass(cornerRadius = 28.dp)
+                    .padding(horizontal = 10.dp, vertical = 5.dp),
+                supportedZooms = listOf(1f, 2f, 3f, 4f, 5f)
             )
 
             Column(
