@@ -128,7 +128,7 @@ fun SettingsPanel(
             .clip(panelShape)
             // Opaque dark glass base: camera controls must never bleed through the sheet.
             .background(Color(0xF20F141E), panelShape)
-            .border(1.dp, Color(0x66FFFFFF), panelShape)
+            .border(1.dp, Color(0x669BD5FF), panelShape)
             .padding(horizontal = 16.dp, vertical = 14.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
@@ -204,7 +204,7 @@ fun SettingsPanel(
                                     .fillMaxWidth()
                                     .clip(RoundedCornerShape(18.dp))
                                     .background(Color(0xE61B2430))
-                                    .border(1.dp, Color(0x44777777), RoundedCornerShape(18.dp))
+                                    .border(1.dp, Color(0x445E7894), RoundedCornerShape(18.dp))
                                     .padding(5.dp),
                                 horizontalArrangement = Arrangement.spacedBy(6.dp)
                             ) {

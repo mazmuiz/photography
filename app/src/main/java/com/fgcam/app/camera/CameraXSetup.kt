@@ -71,34 +71,11 @@ class CameraXSetup(private val context: Context) {
         }
 
         if (settings.mode == CameraMode.PRO) {
-            // PRO keeps manual exposure and focus exactly as selected by the user.
             ext.setCaptureRequestOption(CaptureRequest.CONTROL_AE_MODE, CaptureRequest.CONTROL_AE_MODE_OFF)
             ext.setCaptureRequestOption(CaptureRequest.SENSOR_SENSITIVITY, settings.proIso)
             ext.setCaptureRequestOption(CaptureRequest.SENSOR_EXPOSURE_TIME, settings.proShutterNs)
             ext.setCaptureRequestOption(CaptureRequest.CONTROL_AF_MODE, CaptureRequest.CONTROL_AF_MODE_OFF)
             ext.setCaptureRequestOption(CaptureRequest.LENS_FOCUS_DISTANCE, settings.proFocusDistance)
-        } else {
-            // Continuous AF + automatic exposure/white balance reduce focus hunting
-            // and brightness/color jumps while the user moves the phone.
-            val continuousAf = if (
-                settings.mode == CameraMode.VIDEO || settings.mode == CameraMode.CINEMATIC
-            ) {
-                CaptureRequest.CONTROL_AF_MODE_CONTINUOUS_VIDEO
-            } else {
-                CaptureRequest.CONTROL_AF_MODE_CONTINUOUS_PICTURE
-            }
-            ext.setCaptureRequestOption(
-                CaptureRequest.CONTROL_AF_MODE,
-                continuousAf
-            )
-            ext.setCaptureRequestOption(
-                CaptureRequest.CONTROL_AE_MODE,
-                CaptureRequest.CONTROL_AE_MODE_ON
-            )
-            ext.setCaptureRequestOption(
-                CaptureRequest.CONTROL_AWB_MODE,
-                CaptureRequest.CONTROL_AWB_MODE_AUTO
-            )
         }
 
         return builder.build()

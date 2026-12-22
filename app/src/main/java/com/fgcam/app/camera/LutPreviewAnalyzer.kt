@@ -6,8 +6,12 @@ import androidx.camera.core.ImageProxy
 import com.fgcam.app.domain.model.DeviceTier
 import com.fgcam.app.domain.model.Lut
 import com.fgcam.app.processing.LutApplier
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
+import java.util.concurrent.atomic.AtomicBoolean
 import timber.log.Timber
 
 /**
@@ -22,6 +26,8 @@ class LutPreviewAnalyzer(private val applier: LutApplier) {
     @Volatile var lut: Lut? = null
     @Volatile var intensity: Float = 0.8f
     private var skip = 0
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    private val processing = AtomicBoolean(false)
 
     fun process(image: ImageProxy) {
         val currentLut = lut
@@ -30,38 +36,62 @@ class LutPreviewAnalyzer(private val applier: LutApplier) {
             return
         }
 
-        // Maksimum sekitar 10 update/detik pada kamera 30 fps.
+        // Batasi frekuensi dan jangan antrekan frame: frame baru dilewati selama
+        // LUT sebelumnya masih diproses. Ini mencegah analyzer memblokir kamera.
         skip = (skip + 1) % 3
-        if (skip != 0) return
+        if (skip != 0 || !processing.compareAndSet(false, true)) return
 
-        var raw: Bitmap? = null
-        var upright: Bitmap? = null
+        var input: Bitmap? = null
         try {
-            val src: Bitmap = yuvToBitmapHalf(image) ?: return
-            raw = src
+            input = yuvToBitmapHalf(image)
+            if (input == null) {
+                processing.set(false)
+                return
+            }
             val rotation = image.imageInfo.rotationDegrees
-            upright = if (rotation == 0) src else {
-                val matrix = Matrix().apply { postRotate(rotation.toFloat()) }
-                Bitmap.createBitmap(src, 0, 0, src.width, src.height, matrix, true)
-                    .also { if (it !== src) src.recycle() }
+            val source: Bitmap = input ?: run {
+                processing.set(false)
+                return
             }
+            input = null // ownership dipindahkan ke coroutine
+            scope.launch {
+                var upright: Bitmap? = null
+                try {
+                    upright = if (rotation == 0) source else {
+                        val matrix = Matrix().apply { postRotate(rotation.toFloat()) }
+                        Bitmap.createBitmap(source, 0, 0, source.width, source.height, matrix, true)
+                    }
+                    if (upright !== source && !source.isRecycled) source.recycle()
 
-            val graded = runBlocking(Dispatchers.Default) {
-                applier.apply(upright!!, currentLut, intensity, DeviceTier.STANDARD)
+                    val graded = applier.apply(upright, currentLut, intensity, DeviceTier.STANDARD)
+                    val published = if (graded === upright) {
+                        graded.copy(Bitmap.Config.ARGB_8888, false)
+                    } else {
+                        graded
+                    }
+                    if (upright !== published && !upright.isRecycled) upright.recycle()
+                    upright = null
+                    _frame.value = published
+                } catch (e: Throwable) {
+                    Timber.e(e, "LUT preview gagal")
+                } finally {
+                    if (upright != null && !upright.isRecycled) upright.recycle()
+                    if (!source.isRecycled) source.recycle()
+                    processing.set(false)
+                }
             }
-            // Jika applier mengembalikan bitmap sumber (mis. intensitas nol),
-            // salin agar bitmap yang dipublikasikan tidak didaur ulang di bawah.
-            val published = if (graded === upright) graded.copy(Bitmap.Config.ARGB_8888, false) else graded
-            if (upright !== published && !upright.isRecycled) upright.recycle()
-            _frame.value = published
-            upright = null
-            raw = null
         } catch (e: Throwable) {
             Timber.e(e, "LUT preview gagal")
+            processing.set(false)
         } finally {
-            if (upright != null && !upright.isRecycled) upright.recycle()
-            if (raw != null && raw !== upright && !raw.isRecycled) raw.recycle()
+            if (input != null && !input.isRecycled) input.recycle()
         }
+    }
+
+    /** Hentikan worker saat kamera dilepas. */
+    fun release() {
+        scope.cancel()
+        _frame.value = null
     }
 
     /**
